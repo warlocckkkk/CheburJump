@@ -1,45 +1,46 @@
-const beginnerHint = document.querySelector("#beginner-hint");
-let hasTriedJump = false;
-const playfield = document.querySelector("#playfield");
-const character = document.querySelector("#character");
-const characterParts = character.querySelectorAll(
-  ".character__body, .character__head, .character__ear"
-);
-const obstacles = document.querySelector("#obstacles");
-const achievement = document.querySelector("#achievement");
+import { state } from "./state.js";
+import { integrateJump } from "./physics.js";
+import { beginnerHint, playfield, character, characterParts, obstacles, achievement, streakElement, scoreElement, bestScoreElement, livesElement, resultScreen, resultTitleElement, resultScoreElement, resultBestScoreElement, messageElement, statusElement, announcement, mainMenu, gameCard, soundToggle, colorThemeSelect, difficultySelect, playerNameInput, resultPlayer, resetProgressButton, resetMessage, startButton, pauseButton, finishButton, restartButton, leaderboard, leaderboardMessage } from "./ui.js";
+
+
+
+
+
+
+
 const firstAchievementTarget = 5;
-let clearedObstacles = 0;
-let successfulStreak = 0;
-const streakElement = document.querySelector("#streak");
-const scoreElement = document.querySelector("#score");
-const bestScoreElement = document.querySelector("#best-score");
-const livesElement = document.querySelector("#lives");
-const resultScreen = document.querySelector("#result-screen");
-const resultTitleElement = document.querySelector("#result-title");
-const resultScoreElement = document.querySelector("#result-score");
-const resultBestScoreElement = document.querySelector("#result-best-score");
-const messageElement = document.querySelector("#message");
-const statusElement = document.querySelector("#game-status");
-const announcement = document.querySelector("#game-announcement");
-const mainMenu = document.querySelector("#main-menu");
-const gameCard = document.querySelector("#game-card");
-const soundToggle = document.querySelector("#sound-toggle");
-const colorThemeSelect = document.querySelector("#color-theme");
-const difficultySelect = document.querySelector("#difficulty");
-const playerNameInput = document.querySelector("#player-name");
-const resultPlayer = document.querySelector("#result-player");
-let playerName = "";
-const resetProgressButton = document.querySelector("#reset-progress");
-const resetMessage = document.querySelector("#reset-message");
-const startButton = document.querySelector("#start-button");
-const pauseButton = document.querySelector("#pause-button");
-const finishButton = document.querySelector("#finish-button");
-const restartButton = document.querySelector("#restart-button");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const leaderboard = document.querySelector("#leaderboard");
-const leaderboardMessage = document.querySelector("#leaderboard-message");
+
+
 const leaderboardKey = "cheburJump.leaderboard";
 
 const bestScoreKey = "cheburJump.bestScore";
@@ -65,7 +66,7 @@ const initialObstacleSpeed = 425;
 const obstacleSpeedStep = 10;
 const maxObstacleSpeed = 500;
 const difficultySpeed = new Map([["easy", 0.85], ["normal", 1], ["hard", 1.1]]);
-let obstacleSpeedMultiplier = 1;
+
 
 // Временные интервалы заданы в миллисекундах.
 const millisecondsPerSecond = 1000;
@@ -83,23 +84,23 @@ const jumpSoundDuration = 0.12;
 const jumpSoundFrequency = 440;
 const jumpSoundVolume = 0.06;
 
-let bestScore = loadBestScore();
-let score = 0;
-let preserveScoreMessage = false;
-let lives = initialLives;
-let gameState = "ready";
-let isJumping = false;
-let animationFrameId = null;
-let previousFrameTime = null;
-let timeUntilNextObstacle = 0;
-let verticalVelocity = 0;
-let obstaclesSpawned = 0;
-let activeBonus = null;
-let backgroundElapsedTime = 0;
-let jumpAudioContext = null;
-let activeJumpSound = null;
-let jumpSoundRequestId = 0;
-let landingDust = null;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // x — расстояние от левого края поля, y — высота над его нижним краем, в пикселях.
 const characterPosition = { x: 0, y: groundLevel };
@@ -120,7 +121,7 @@ function loadLeaderboard() {
 
 function saveAndShowResult() {
   const scores = new Map();
-  for (const entry of [...loadLeaderboard(), { name: playerName, score }]) {
+  for (const entry of [...loadLeaderboard(), { name: state.playerName, score: state.score }]) {
     scores.set(entry.name, Math.max(scores.get(entry.name) ?? 0, entry.score));
   }
   const entries = Array.from(scores, ([name, score]) => ({ name, score }))
@@ -153,14 +154,14 @@ function loadBestScore() {
 }
 
 function updateBestScore() {
-  if (score <= bestScore) return;
+  if (state.score <= state.bestScore) return;
 
-  bestScore = Math.max(score, loadBestScore());
-  bestScoreElement.textContent = bestScore;
-  resultBestScoreElement.textContent = bestScore;
+  state.bestScore = Math.max(state.score, loadBestScore());
+  bestScoreElement.textContent = state.bestScore;
+  resultBestScoreElement.textContent = state.bestScore;
 
   try {
-    localStorage.setItem(bestScoreKey, String(bestScore));
+    localStorage.setItem(bestScoreKey, String(state.bestScore));
   } catch {
     // Если хранилище недоступно, рекорд останется только до перезагрузки страницы.
   }
@@ -174,35 +175,36 @@ function updatePositions() {
   character.style.bottom = `${characterPosition.y}px`;
 
   for (const obstacle of activeObstacles) {
-    const x = gameState === "ready"
+    const x = state.gameState === "ready"
       ? fieldWidth * obstacleReadyXRatio - obstacle.element.offsetWidth
       : obstacle.x;
     obstacle.element.style.left = `${x}px`;
     obstacle.element.style.bottom = `${obstacle.y}px`;
   }
 
-  if (activeBonus) {
-    activeBonus.element.style.left = `${activeBonus.x}px`;
-    activeBonus.element.style.bottom = `${activeBonus.y}px`;
+  if (state.activeBonus) {
+    state.activeBonus.element.style.left = `${state.activeBonus.x}px`;
+    state.activeBonus.element.style.bottom = `${state.activeBonus.y}px`;
   }
 }
 
 function updateBackground() {
-  const themeIndex = Math.floor(backgroundElapsedTime / backgroundChangeInterval) % backgroundThemes.length;
+  const themeIndex = Math.floor(state.backgroundElapsedTime / backgroundChangeInterval) % backgroundThemes.length;
   playfield.dataset.background = backgroundThemes[themeIndex];
 }
 
 function updateJump(deltaTime) {
-  if (!isJumping) return;
+  if (!state.isJumping) return;
 
   const deltaSeconds = deltaTime / millisecondsPerSecond;
-  characterPosition.y += verticalVelocity * deltaSeconds - gravity * deltaSeconds ** 2 / 2;
-  verticalVelocity -= gravity * deltaSeconds;
+  const next = integrateJump(characterPosition.y, state.verticalVelocity, gravity, deltaSeconds);
+  characterPosition.y = next.y;
+  state.verticalVelocity = next.velocity;
 
-  if (characterPosition.y <= groundLevel && verticalVelocity <= 0) {
+  if (characterPosition.y <= groundLevel && state.verticalVelocity <= 0) {
     resetJump();
     showLandingDust();
-    if (!preserveScoreMessage) {
+    if (!state.preserveScoreMessage) {
       messageElement.textContent = activeObstacles.some((obstacle) => !obstacle.passed)
         ? "Чебурашка на земле. Коснись поля, кликни по нему или нажми пробел либо ↑ для нового прыжка."
         : "Чебурашка на земле. Жди следующий мандарин.";
@@ -250,19 +252,19 @@ function updateScore() {
     const obstacleBounds = obstacle.element.getBoundingClientRect();
     if (obstacleBounds.left > characterRight) {
       obstacle.passed = true;
-      clearedObstacles += 1;
-      successfulStreak += 1;
-      streakElement.textContent = successfulStreak;
-      if (clearedObstacles === firstAchievementTarget) {
+      state.clearedObstacles += 1;
+      state.successfulStreak += 1;
+      streakElement.textContent = state.successfulStreak;
+      if (state.clearedObstacles === firstAchievementTarget) {
         achievement.hidden = false;
         achievement.textContent = "Достижение «Первые пять» — пять препятствий пройдено за забег!";
         announcement.textContent = achievement.textContent;
       }
-      score += 1;
-      scoreElement.textContent = score;
+      state.score += 1;
+      scoreElement.textContent = state.score;
       updateBestScore();
-      preserveScoreMessage = true;
-      messageElement.textContent = `Мандарин позади! +1 очко. Текущий счёт: ${score}.`;
+      state.preserveScoreMessage = true;
+      messageElement.textContent = `Мандарин позади! +1 очко. Текущий счёт: ${state.score}.`;
     }
   }
 }
@@ -274,7 +276,7 @@ function getObstacleDelay() {
 
 function createObstacle(y = obstacleGroundLevel) {
   const element = document.createElement("span");
-  element.className = obstaclesSpawned % 2 === 0 ? "obstacle" : "obstacle obstacle--apple";
+  element.className = state.obstaclesSpawned % 2 === 0 ? "obstacle" : "obstacle obstacle--apple";
   element.setAttribute("aria-hidden", "true");
   const sprite = document.createElement("span");
   sprite.className = "obstacle__sprite";
@@ -286,18 +288,18 @@ function createObstacle(y = obstacleGroundLevel) {
     x: obstacleStartX,
     y,
     // Уже летящие мандарины не меняют скорость при появлении следующего.
-    speed: Math.min(initialObstacleSpeed + score * obstacleSpeedStep, maxObstacleSpeed) * obstacleSpeedMultiplier,
+    speed: Math.min(initialObstacleSpeed + state.score * obstacleSpeedStep, maxObstacleSpeed) * state.obstacleSpeedMultiplier,
     passed: false,
     collisionHandled: false,
   };
   activeObstacles.push(obstacle);
-  obstaclesSpawned += 1;
+  state.obstaclesSpawned += 1;
   return obstacle;
 }
 
 function clearBonus() {
-  if (activeBonus) activeBonus.element.remove();
-  activeBonus = null;
+  if (state.activeBonus) state.activeBonus.element.remove();
+  state.activeBonus = null;
 }
 
 function createBonus(obstacle) {
@@ -310,7 +312,7 @@ function createBonus(obstacle) {
   sprite.textContent = "★";
   element.append(sprite);
   obstacles.append(element);
-  activeBonus = {
+  state.activeBonus = {
     element,
     x: obstacle.x + (obstacle.element.offsetWidth - element.offsetWidth) / 2,
     y: bonusLevel,
@@ -319,17 +321,17 @@ function createBonus(obstacle) {
 }
 
 function collectOrRemoveBonus() {
-  if (!activeBonus) return;
+  if (!state.activeBonus) return;
 
-  if (isTouchingCharacter(activeBonus.element)) {
+  if (isTouchingCharacter(state.activeBonus.element)) {
     clearBonus();
-    score += bonusPoints;
-    scoreElement.textContent = score;
+    state.score += bonusPoints;
+    scoreElement.textContent = state.score;
     updateBestScore();
-    preserveScoreMessage = true;
-    messageElement.textContent = `Бонусная мандаринка собрана! +${bonusPoints} очков. Текущий счёт: ${score}.`;
+    state.preserveScoreMessage = true;
+    messageElement.textContent = `Бонусная мандаринка собрана! +${bonusPoints} очков. Текущий счёт: ${state.score}.`;
     announcement.textContent = messageElement.textContent;
-  } else if (activeBonus.x > playfield.clientWidth) {
+  } else if (state.activeBonus.x > playfield.clientWidth) {
     clearBonus();
   }
 }
@@ -342,19 +344,19 @@ function updateObstacles(deltaTime) {
   for (const obstacle of activeObstacles) {
     obstacle.x += deltaTime / millisecondsPerSecond * obstacle.speed;
   }
-  if (activeBonus) activeBonus.x += deltaTime / millisecondsPerSecond * activeBonus.speed;
+  if (state.activeBonus) state.activeBonus.x += deltaTime / millisecondsPerSecond * state.activeBonus.speed;
 
-  timeUntilNextObstacle -= deltaTime;
-  if (timeUntilNextObstacle <= 0) {
-    const extraTime = -timeUntilNextObstacle;
+  state.timeUntilNextObstacle -= deltaTime;
+  if (state.timeUntilNextObstacle <= 0) {
+    const extraTime = -state.timeUntilNextObstacle;
     const levelIndex = Math.floor(Math.random() * obstacleLevels.length);
     const obstacle = createObstacle(obstacleLevels[levelIndex]);
-    const isSlowdown = obstaclesSpawned % slowdownEveryObstacles === 0;
+    const isSlowdown = state.obstaclesSpawned % slowdownEveryObstacles === 0;
     if (isSlowdown) obstacle.speed *= slowdownMultiplier;
     obstacle.x += extraTime / millisecondsPerSecond * obstacle.speed;
-    if (obstaclesSpawned % bonusEveryObstacles === 0) createBonus(obstacle);
-    timeUntilNextObstacle = getObstacleDelay() - extraTime;
-    preserveScoreMessage = false;
+    if (state.obstaclesSpawned % bonusEveryObstacles === 0) createBonus(obstacle);
+    state.timeUntilNextObstacle = getObstacleDelay() - extraTime;
+    state.preserveScoreMessage = false;
     messageElement.textContent = isSlowdown
       ? "Передышка! Этот фрукт движется на четверть медленнее."
       : "Новый фрукт приближается. Выбирай момент для прыжка.";
@@ -372,34 +374,34 @@ function removeOffscreenObstacles() {
 }
 
 function gameLoop(timestamp) {
-  animationFrameId = null;
-  if (gameState !== "playing") return;
+  state.animationFrameId = null;
+  if (state.gameState !== "playing") return;
 
   // После долгого перерыва не перескакиваем через препятствие и не выдаём бесплатное очко.
-  const deltaTime = previousFrameTime === null ? 0 : Math.min(timestamp - previousFrameTime, maxFrameDelta);
-  backgroundElapsedTime += deltaTime;
+  const deltaTime = state.previousFrameTime === null ? 0 : Math.min(timestamp - state.previousFrameTime, maxFrameDelta);
+  state.backgroundElapsedTime += deltaTime;
   updateBackground();
   updateObstacles(deltaTime);
   updateJump(deltaTime);
-  previousFrameTime = timestamp;
+  state.previousFrameTime = timestamp;
   updatePositions();
 
   if (hasCollision()) {
-    successfulStreak = 0;
-    streakElement.textContent = successfulStreak;
-    lives -= 1;
-    livesElement.textContent = lives;
+    state.successfulStreak = 0;
+    streakElement.textContent = state.successfulStreak;
+    state.lives -= 1;
+    livesElement.textContent = state.lives;
 
-    if (lives === 0) {
+    if (state.lives === 0) {
       setGameState("finished");
       return;
     }
 
     resetScene();
     updatePositions();
-    messageElement.textContent = lives === 1
+    messageElement.textContent = state.lives === 1
       ? "Столкновение! Осталась последняя жизнь. Мандарины начинают путь заново."
-      : `Столкновение! Осталось ${lives} жизни. Мандарины начинают путь заново.`;
+      : `Столкновение! Осталось ${state.lives} жизни. Мандарины начинают путь заново.`;
     announcement.textContent = messageElement.textContent;
   } else {
     updateScore();
@@ -407,37 +409,37 @@ function gameLoop(timestamp) {
     removeOffscreenObstacles();
   }
 
-  animationFrameId = requestAnimationFrame(gameLoop);
+  state.animationFrameId = requestAnimationFrame(gameLoop);
 }
 
 function startGameLoop() {
-  if (animationFrameId !== null) return;
-  previousFrameTime = null;
+  if (state.animationFrameId !== null) return;
+  state.previousFrameTime = null;
   updatePositions();
-  animationFrameId = requestAnimationFrame(gameLoop);
+  state.animationFrameId = requestAnimationFrame(gameLoop);
 }
 
 function stopGameLoop() {
   stopJumpSound();
-  if (animationFrameId !== null) {
-    cancelAnimationFrame(animationFrameId);
-    animationFrameId = null;
+  if (state.animationFrameId !== null) {
+    cancelAnimationFrame(state.animationFrameId);
+    state.animationFrameId = null;
   }
-  previousFrameTime = null;
+  state.previousFrameTime = null;
 }
 
 function resetJump() {
   clearLandingDust();
   stopJumpSound();
-  isJumping = false;
-  verticalVelocity = 0;
+  state.isJumping = false;
+  state.verticalVelocity = 0;
   characterPosition.y = groundLevel;
   updateCharacterMotion();
 }
 
 function clearLandingDust() {
-  if (landingDust) landingDust.remove();
-  landingDust = null;
+  if (state.landingDust) state.landingDust.remove();
+  state.landingDust = null;
 }
 
 function showLandingDust() {
@@ -449,16 +451,16 @@ function showLandingDust() {
   dust.setAttribute("aria-hidden", "true");
   dust.addEventListener("animationend", () => {
     dust.remove();
-    if (landingDust === dust) landingDust = null;
+    if (state.landingDust === dust) state.landingDust = null;
   }, { once: true });
   character.append(dust);
-  landingDust = dust;
+  state.landingDust = dust;
 }
 
 function updateCharacterMotion() {
-  character.dataset.motion = isJumping
+  character.dataset.motion = state.isJumping
     ? "jumping"
-    : gameState === "playing" ? "running" : gameState;
+    : state.gameState === "playing" ? "running" : state.gameState;
 }
 
 function resetScene() {
@@ -466,35 +468,35 @@ function resetScene() {
   clearBonus();
   obstacles.replaceChildren();
   activeObstacles.length = 0;
-  obstaclesSpawned = 0;
+  state.obstaclesSpawned = 0;
   createObstacle();
-  timeUntilNextObstacle = getObstacleDelay();
-  preserveScoreMessage = false;
+  state.timeUntilNextObstacle = getObstacleDelay();
+  state.preserveScoreMessage = false;
 }
 
-function setGameState(state) {
-  gameState = state;
-  beginnerHint.hidden = state !== "playing" || hasTriedJump;
-  mainMenu.hidden = state !== "ready";
-  gameCard.hidden = state === "ready";
-  obstacles.dataset.state = gameState;
-  preserveScoreMessage = false;
-  const isPlaying = gameState === "playing";
-  const isPaused = gameState === "paused";
-  const isGameOver = gameState === "finished" && lives === 0;
+function setGameState(nextState) {
+  state.gameState = nextState;
+  beginnerHint.hidden = nextState !== "playing" || state.hasTriedJump;
+  mainMenu.hidden = nextState !== "ready";
+  gameCard.hidden = nextState === "ready";
+  obstacles.dataset.state = state.gameState;
+  state.preserveScoreMessage = false;
+  const isPlaying = state.gameState === "playing";
+  const isPaused = state.gameState === "paused";
+  const isGameOver = state.gameState === "finished" && state.lives === 0;
 
-  if (gameState === "ready") {
-    backgroundElapsedTime = 0;
+  if (state.gameState === "ready") {
+    state.backgroundElapsedTime = 0;
     updateBackground();
-    score = 0;
-    clearedObstacles = 0;
-    successfulStreak = 0;
-    streakElement.textContent = successfulStreak;
+    state.score = 0;
+    state.clearedObstacles = 0;
+    state.successfulStreak = 0;
+    streakElement.textContent = state.successfulStreak;
     achievement.hidden = true;
     resetScene();
-    scoreElement.textContent = score;
-    lives = initialLives;
-    livesElement.textContent = lives;
+    scoreElement.textContent = state.score;
+    state.lives = initialLives;
+    livesElement.textContent = state.lives;
   }
 
   updateCharacterMotion();
@@ -506,33 +508,33 @@ function setGameState(state) {
 
   playfield.setAttribute("aria-disabled", String(!isPlaying));
   playfield.tabIndex = isPlaying ? 0 : -1;
-  startButton.disabled = gameState !== "ready";
+  startButton.disabled = state.gameState !== "ready";
   pauseButton.disabled = !isPlaying && !isPaused;
   pauseButton.textContent = isPaused ? "Продолжить" : "Пауза";
   pauseButton.setAttribute("aria-pressed", String(isPaused));
   finishButton.disabled = !isPlaying && !isPaused;
-  restartButton.disabled = gameState === "ready";
-  statusElement.parentElement.dataset.state = isGameOver ? "lost" : gameState;
-  playfield.hidden = gameState === "finished";
-  resultScreen.hidden = gameState !== "finished";
+  restartButton.disabled = state.gameState === "ready";
+  statusElement.parentElement.dataset.state = isGameOver ? "lost" : state.gameState;
+  playfield.hidden = state.gameState === "finished";
+  resultScreen.hidden = state.gameState !== "finished";
 
-  if (gameState === "finished") {
+  if (state.gameState === "finished") {
     clearLandingDust();
-    resultPlayer.textContent = playerName;
+    resultPlayer.textContent = state.playerName;
     saveAndShowResult();
     resultTitleElement.textContent = isGameOver ? "Жизни закончились" : "Тренировка завершена";
-    resultScoreElement.textContent = score;
+    resultScoreElement.textContent = state.score;
     restartButton.focus();
   }
 
-  if (gameState === "ready") {
+  if (state.gameState === "ready") {
     statusElement.textContent = "Готов к старту";
     announcement.textContent = "";
     messageElement.textContent = "Нажми «Старт», чтобы начать тренировку.";
   } else if (isPlaying) {
     statusElement.textContent = "Игра идёт";
     announcement.textContent = "Игра идёт.";
-    messageElement.textContent = isJumping
+    messageElement.textContent = state.isJumping
       ? "Прыжок продолжается. Дождись приземления перед следующим прыжком."
       : activeObstacles.some((obstacle) => !obstacle.passed)
         ? "Касание поля, клик, пробел или ↑ — прыжок. Перепрыгни мандарины."
@@ -543,7 +545,7 @@ function setGameState(state) {
     messageElement.textContent = "Пауза: всё движение остановлено. Нажми «Продолжить», чтобы играть с того же места.";
   } else {
     statusElement.textContent = isGameOver ? "Проигрыш" : "Завершено";
-    announcement.textContent = `${resultTitleElement.textContent}. Итоговый счёт: ${score}.`;
+    announcement.textContent = `${resultTitleElement.textContent}. Итоговый счёт: ${state.score}.`;
     messageElement.textContent = isGameOver
       ? "Жизни закончились. Нажми пробел или «Заново», чтобы начать новую тренировку."
       : "Тренировка завершена. Нажми пробел или «Заново», чтобы начать ещё раз.";
@@ -551,7 +553,7 @@ function setGameState(state) {
 }
 
 resetProgressButton.addEventListener("click", () => {
-  if (gameState !== "ready") return;
+  if (state.gameState !== "ready") return;
   if (!window.confirm("Удалить рекорд и все результаты по именам в этом браузере?")) return;
 
   try {
@@ -561,9 +563,9 @@ resetProgressButton.addEventListener("click", () => {
     resetMessage.textContent = "Не удалось полностью удалить сохранённые результаты. Попробуй ещё раз.";
     return;
   }
-  bestScore = 0;
-  bestScoreElement.textContent = bestScore;
-  resultBestScoreElement.textContent = bestScore;
+  state.bestScore = 0;
+  bestScoreElement.textContent = state.bestScore;
+  resultBestScoreElement.textContent = state.bestScore;
   leaderboard.replaceChildren();
   leaderboardMessage.textContent = "";
   resetMessage.textContent = "Рекорд и таблица результатов сброшены.";
@@ -578,32 +580,32 @@ soundToggle.addEventListener("change", () => {
 });
 
 startButton.addEventListener("click", () => {
-  if (gameState !== "ready") return;
+  if (state.gameState !== "ready") return;
   playerNameInput.value = playerNameInput.value.trim();
   if (!playerNameInput.reportValidity()) return;
-  playerName = playerNameInput.value;
-  obstacleSpeedMultiplier = difficultySpeed.get(difficultySelect.value) ?? 1;
+  state.playerName = playerNameInput.value;
+  state.obstacleSpeedMultiplier = difficultySpeed.get(difficultySelect.value) ?? 1;
   resetScene();
   setGameState("playing");
   playfield.focus();
 });
 
 pauseButton.addEventListener("click", () => {
-  if (gameState === "playing") {
+  if (state.gameState === "playing") {
     setGameState("paused");
-  } else if (gameState === "paused") {
+  } else if (state.gameState === "paused") {
     setGameState("playing");
     playfield.focus();
   }
 });
 
 finishButton.addEventListener("click", () => {
-  if (gameState !== "playing" && gameState !== "paused") return;
+  if (state.gameState !== "playing" && state.gameState !== "paused") return;
   setGameState("finished");
 });
 
 function restartGame() {
-  if (gameState === "ready") return;
+  if (state.gameState === "ready") return;
 
   setGameState("ready");
   setGameState("playing");
@@ -614,32 +616,32 @@ restartButton.addEventListener("click", restartGame);
 
 function stopJumpSound() {
   // Отменяем также звук, который ещё ждёт разрешения браузера на запуск.
-  jumpSoundRequestId += 1;
-  if (activeJumpSound) {
-    activeJumpSound.stop();
-    activeJumpSound = null;
+  state.jumpSoundRequestId += 1;
+  if (state.activeJumpSound) {
+    state.activeJumpSound.stop();
+    state.activeJumpSound = null;
   }
 }
 
 async function playJumpSound() {
   if (!soundToggle.checked) return;
 
-  const requestId = ++jumpSoundRequestId;
+  const requestId = ++state.jumpSoundRequestId;
 
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return;
     // Один контекст на игру; создаём его только после клика или нажатия клавиши.
-    if (!jumpAudioContext || jumpAudioContext.state === "closed") {
-      jumpAudioContext = new AudioContext();
+    if (!state.jumpAudioContext || state.jumpAudioContext.state === "closed") {
+      state.jumpAudioContext = new AudioContext();
     }
-    if (jumpAudioContext.state !== "running") await jumpAudioContext.resume();
-    if (requestId !== jumpSoundRequestId || gameState !== "playing" || !isJumping) return;
-    if (jumpAudioContext.state !== "running") return;
+    if (state.jumpAudioContext.state !== "running") await state.jumpAudioContext.resume();
+    if (requestId !== state.jumpSoundRequestId || state.gameState !== "playing" || !state.isJumping) return;
+    if (state.jumpAudioContext.state !== "running") return;
 
-    const oscillator = jumpAudioContext.createOscillator();
-    const volume = jumpAudioContext.createGain();
-    const startTime = jumpAudioContext.currentTime;
+    const oscillator = state.jumpAudioContext.createOscillator();
+    const volume = state.jumpAudioContext.createGain();
+    const startTime = state.jumpAudioContext.currentTime;
     const endTime = startTime + jumpSoundDuration;
 
     oscillator.type = "sine";
@@ -649,29 +651,29 @@ async function playJumpSound() {
     volume.gain.linearRampToValueAtTime(jumpSoundVolume, startTime + 0.01);
     volume.gain.exponentialRampToValueAtTime(0.001, endTime);
     oscillator.connect(volume);
-    volume.connect(jumpAudioContext.destination);
+    volume.connect(state.jumpAudioContext.destination);
     oscillator.onended = () => {
       oscillator.disconnect();
       volume.disconnect();
-      if (activeJumpSound === oscillator) activeJumpSound = null;
+      if (state.activeJumpSound === oscillator) state.activeJumpSound = null;
     };
     oscillator.start(startTime);
     oscillator.stop(endTime);
-    activeJumpSound = oscillator;
+    state.activeJumpSound = oscillator;
   } catch {
     // Если звук недоступен или заблокирован, прыжок и игра продолжаются без него.
   }
 }
 
 function registerTrainingJump() {
-  if (gameState !== "playing" || isJumping) return;
+  if (state.gameState !== "playing" || state.isJumping) return;
 
-  hasTriedJump = true;
+  state.hasTriedJump = true;
   beginnerHint.hidden = true;
   clearLandingDust();
-  preserveScoreMessage = false;
-  isJumping = true;
-  verticalVelocity = jumpSpeed;
+  state.preserveScoreMessage = false;
+  state.isJumping = true;
+  state.verticalVelocity = jumpSpeed;
   updateCharacterMotion();
   messageElement.textContent =
     "Прыжок! Дождись приземления перед следующим прыжком.";
@@ -681,7 +683,7 @@ function registerTrainingJump() {
 playfield.addEventListener("click", registerTrainingJump);
 
 playfield.addEventListener("keydown", (event) => {
-  if (gameState !== "playing") return;
+  if (state.gameState !== "playing") return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   if (event.key !== "Enter" && event.key !== " " && event.key !== "ArrowUp") return;
 
@@ -690,7 +692,7 @@ playfield.addEventListener("keydown", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (gameState !== "finished" || event.key !== " ") return;
+  if (state.gameState !== "finished" || event.key !== " ") return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 
   event.preventDefault();
@@ -702,7 +704,8 @@ reducedMotion.addEventListener("change", (event) => {
   if (event.matches) clearLandingDust();
 });
 
-bestScoreElement.textContent = bestScore;
-resultBestScoreElement.textContent = bestScore;
+state.bestScore = loadBestScore();
+bestScoreElement.textContent = state.bestScore;
+resultBestScoreElement.textContent = state.bestScore;
 setGameState("ready");
 document.querySelector("#loading-screen").hidden = true;

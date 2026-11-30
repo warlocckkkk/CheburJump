@@ -1,0 +1,34 @@
+export const beginnerHint = document.querySelector("#beginner-hint");
+export const playfield = document.querySelector("#playfield");
+export const character = document.querySelector("#character");
+export const characterParts = character.querySelectorAll(
+  ".character__body, .character__head, .character__ear"
+);
+export const obstacles = document.querySelector("#obstacles");
+export const achievement = document.querySelector("#achievement");
+export const streakElement = document.querySelector("#streak");
+export const scoreElement = document.querySelector("#score");
+export const bestScoreElement = document.querySelector("#best-score");
+export const livesElement = document.querySelector("#lives");
+export const resultScreen = document.querySelector("#result-screen");
+export const resultTitleElement = document.querySelector("#result-title");
+export const resultScoreElement = document.querySelector("#result-score");
+export const resultBestScoreElement = document.querySelector("#result-best-score");
+export const messageElement = document.querySelector("#message");
+export const statusElement = document.querySelector("#game-status");
+export const announcement = document.querySelector("#game-announcement");
+export const mainMenu = document.querySelector("#main-menu");
+export const gameCard = document.querySelector("#game-card");
+export const soundToggle = document.querySelector("#sound-toggle");
+export const colorThemeSelect = document.querySelector("#color-theme");
+export const difficultySelect = document.querySelector("#difficulty");
+export const playerNameInput = document.querySelector("#player-name");
+export const resultPlayer = document.querySelector("#result-player");
+export const resetProgressButton = document.querySelector("#reset-progress");
+export const resetMessage = document.querySelector("#reset-message");
+export const startButton = document.querySelector("#start-button");
+export const pauseButton = document.querySelector("#pause-button");
+export const finishButton = document.querySelector("#finish-button");
+export const restartButton = document.querySelector("#restart-button");
+export const leaderboard = document.querySelector("#leaderboard");
+export const leaderboardMessage = document.querySelector("#leaderboard-message");

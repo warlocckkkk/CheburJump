@@ -28,7 +28,11 @@ function setup() {
     window: { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {} },
     localStorage: { getItem: () => null, setItem() {} },
   });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, "../script.js"), "utf8"), context);
+  for (const file of ["state.js", "physics.js", "ui.js", "script.js"]) {
+    const source = fs.readFileSync(path.join(__dirname, "..", file), "utf8")
+      .replace(/^import .*;$/gm, "").replace(/^export /gm, "");
+    vm.runInContext(source, context);
+  }
   return (code) => vm.runInContext(code, context);
 }
 
@@ -46,13 +50,13 @@ assert.equal(run("hasCollision()"), false);
 run("activeObstacles.length = 0");
 run(`activeObstacles.push({element:${rect(20,30,0,5)},passed:false})`);
 run("updateScore()");
-assert.equal(run("score"), 0);
+assert.equal(run("state.score"), 0);
 run(`activeObstacles[0].element = ${rect(21,30,0,5)}`);
 run("updateScore(); updateScore()");
-assert.equal(run("score"), 1);
-assert.equal(run("successfulStreak"), 1);
-run(`activeBonus = {element:{...${rect(15,25,15,25)},remove(){}}}`);
+assert.equal(run("state.score"), 1);
+assert.equal(run("state.successfulStreak"), 1);
+run(`state.activeBonus = {element:{...${rect(15,25,15,25)},remove(){}}}`);
 run("collectOrRemoveBonus(); collectOrRemoveBonus()");
-assert.equal(run("score"), 6);
-assert.equal(run("successfulStreak"), 1);
+assert.equal(run("state.score"), 6);
+assert.equal(run("state.successfulStreak"), 1);
 console.log("Passed collision bounds, one-time collision, scoring boundary, duplicate scoring and bonus checks.");
