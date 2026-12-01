@@ -1,3 +1,5 @@
+import { config } from "./config.js";
+const { firstAchievementTarget, leaderboardKey, bestScoreKey, initialLives, bonusPoints, groundLevel, obstacleGroundLevel, obstacleLevels, obstacleStartX, characterXRatio, obstacleReadyXRatio, bonusLevel, bonusEveryObstacles, jumpSpeed, gravity, initialObstacleSpeed, obstacleSpeedStep, maxObstacleSpeed, difficultySpeed, millisecondsPerSecond, maxFrameDelta, obstacleRecoveryTime, minObstacleDelay, maxObstacleDelay, backgroundChangeInterval, backgroundThemes, jumpSoundDuration, jumpSoundFrequency, jumpSoundVolume, slowdownEveryObstacles, slowdownMultiplier } = config;
 import { state } from "./state.js";
 import { integrateJump } from "./physics.js";
 import { beginnerHint, playfield, character, characterParts, obstacles, achievement, streakElement, scoreElement, bestScoreElement, livesElement, resultScreen, resultTitleElement, resultScoreElement, resultBestScoreElement, messageElement, statusElement, announcement, mainMenu, gameCard, soundToggle, colorThemeSelect, difficultySelect, playerNameInput, resultPlayer, resetProgressButton, resetMessage, startButton, pauseButton, finishButton, restartButton, leaderboard, leaderboardMessage } from "./ui.js";
@@ -8,7 +10,7 @@ import { beginnerHint, playfield, character, characterParts, obstacles, achievem
 
 
 
-const firstAchievementTarget = 5;
+
 
 
 
@@ -41,48 +43,48 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 
 
-const leaderboardKey = "cheburJump.leaderboard";
 
-const bestScoreKey = "cheburJump.bestScore";
-const initialLives = 3;
-const bonusPoints = 5;
+
+
+
+
 
 // Горизонтальные коэффициенты — доли ширины поля, остальные позиции — пиксели.
-const groundLevel = 36;
-const obstacleGroundLevel = 38;
+
+
 // Приподнятый мандарин тоже можно перепрыгнуть обычным прыжком.
-const obstacleLevels = [obstacleGroundLevel, obstacleGroundLevel + 18];
-const obstacleStartX = -80;
-const characterXRatio = 0.2;
-const obstacleReadyXRatio = 0.81;
+
+
+
+
 // Бонус находится выше стоящего персонажа, но в пределах обычного прыжка.
-const bonusLevel = 190;
-const bonusEveryObstacles = 3;
+
+
 
 // Скорости — пиксели в секунду, гравитация — пиксели в секунду за секунду.
-const jumpSpeed = 680;
-const gravity = 2100;
-const initialObstacleSpeed = 425;
-const obstacleSpeedStep = 10;
-const maxObstacleSpeed = 500;
-const difficultySpeed = new Map([["easy", 0.85], ["normal", 1], ["hard", 1.1]]);
+
+
+
+
+
+
 
 
 // Временные интервалы заданы в миллисекундах.
-const millisecondsPerSecond = 1000;
-const maxFrameDelta = 50;
+
+
 // Перед случайной паузой оставляем время на прыжок и приземление.
-const obstacleRecoveryTime = 750;
-const minObstacleDelay = 250;
-const maxObstacleDelay = 900;
-const backgroundChangeInterval = 15000;
+
+
+
+
 // Две дневные палитры, затем вечер; полный цикл занимает 45 секунд игры.
-const backgroundThemes = ["sky", "mint", "evening"];
+
 
 // Звук: длительность в секундах, частота в герцах, громкость от 0 до 1.
-const jumpSoundDuration = 0.12;
-const jumpSoundFrequency = 440;
-const jumpSoundVolume = 0.06;
+
+
+
 
 
 
@@ -337,8 +339,8 @@ function collectOrRemoveBonus() {
 }
 
 // Раз в 12 препятствий один фрукт получает более спокойную скорость.
-const slowdownEveryObstacles = 12;
-const slowdownMultiplier = 0.75;
+
+
 
 function updateObstacles(deltaTime) {
   for (const obstacle of activeObstacles) {

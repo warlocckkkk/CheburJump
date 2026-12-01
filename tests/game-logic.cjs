@@ -28,7 +28,7 @@ function setup() {
     window: { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {} },
     localStorage: { getItem: () => null, setItem() {} },
   });
-  for (const file of ["state.js", "physics.js", "ui.js", "script.js"]) {
+  for (const file of ["config.js", "state.js", "physics.js", "ui.js", "script.js"]) {
     const source = fs.readFileSync(path.join(__dirname, "..", file), "utf8")
       .replace(/^import .*;$/gm, "").replace(/^export /gm, "");
     vm.runInContext(source, context);

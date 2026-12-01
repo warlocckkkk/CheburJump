@@ -1,3 +1,5 @@
+import { config } from "./config.js";
+
 export const state = {
   hasTriedJump: false,
   clearedObstacles: 0,
@@ -7,7 +9,7 @@ export const state = {
   bestScore: 0,
   score: 0,
   preserveScoreMessage: false,
-  lives: 3,
+  lives: config.initialLives,
   gameState: "ready",
   isJumping: false,
   animationFrameId: null,
