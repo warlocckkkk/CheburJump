@@ -375,9 +375,39 @@ function removeOffscreenObstacles() {
   }
 }
 
+function hasValidRunState() {
+  const validCounter = (value) => Number.isSafeInteger(value) && value >= 0;
+  const validObject = (object) => object && Number.isFinite(object.x) &&
+    Number.isFinite(object.y) && Number.isFinite(object.speed) && object.speed > 0;
+  return [state.score, state.clearedObstacles, state.successfulStreak, state.obstaclesSpawned].every(validCounter) &&
+    Number.isInteger(state.lives) && state.lives > 0 && state.lives <= initialLives &&
+    Number.isFinite(characterPosition.y) && characterPosition.y >= groundLevel &&
+    Number.isFinite(state.verticalVelocity) &&
+    Number.isFinite(state.obstacleSpeedMultiplier) && state.obstacleSpeedMultiplier > 0 &&
+    Number.isFinite(state.backgroundElapsedTime) && state.backgroundElapsedTime >= 0 &&
+    Number.isFinite(state.timeUntilNextObstacle) &&
+    activeObstacles.every(validObject) && (!state.activeBonus || validObject(state.activeBonus));
+}
+
+function recoverRun() {
+  // Сбрасываем только текущий забег, не записывая повреждённый результат.
+  state.obstacleSpeedMultiplier = difficultySpeed.get(difficultySelect.value) ?? 1;
+  setGameState("ready");
+  const message = "Забег сброшен из-за ошибки состояния. Можно начать заново; сохранённые результаты не удалены.";
+  resetMessage.textContent = message;
+  announcement.textContent = message;
+  startButton.focus();
+}
+
 function gameLoop(timestamp) {
   state.animationFrameId = null;
   if (state.gameState !== "playing") return;
+  if (!hasValidRunState() || !Number.isFinite(timestamp) ||
+      (state.previousFrameTime !== null &&
+        (!Number.isFinite(state.previousFrameTime) || timestamp < state.previousFrameTime))) {
+    recoverRun();
+    return;
+  }
 
   // После долгого перерыва не перескакиваем через препятствие и не выдаём бесплатное очко.
   const deltaTime = state.previousFrameTime === null ? 0 : Math.min(timestamp - state.previousFrameTime, maxFrameDelta);

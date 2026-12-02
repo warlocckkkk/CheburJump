@@ -26,6 +26,7 @@ function setup() {
   const context = vm.createContext({
     document: { querySelector: get, createElement: element, addEventListener() {} },
     window: { matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener() {} },
+    requestAnimationFrame: () => 1, cancelAnimationFrame() {},
     localStorage: { getItem: () => null, setItem() {} },
   });
   for (const file of ["config.js", "state.js", "physics.js", "ui.js", "script.js"]) {
@@ -60,3 +61,33 @@ run("collectOrRemoveBonus(); collectOrRemoveBonus()");
 assert.equal(run("state.score"), 6);
 assert.equal(run("state.successfulStreak"), 1);
 console.log("Passed collision bounds, one-time collision, scoring boundary, duplicate scoring and bonus checks.");
+
+for (const damage of [
+  "state.score = NaN", "state.lives = -1", "characterPosition.y = Infinity",
+  "state.verticalVelocity = NaN", "activeObstacles[0].x = NaN",
+  "state.timeUntilNextObstacle = NaN", "state.obstacleSpeedMultiplier = Infinity",
+  "state.previousFrameTime = Infinity",
+  "state.activeBonus = {element:{remove(){}},x:NaN,y:190,speed:400}",
+]) {
+  const check = setup();
+  check("state.bestScore = 42; setGameState('playing')");
+  check(damage);
+  check("gameLoop(100)");
+  assert.equal(check("state.gameState"), "ready", damage);
+  assert.equal(check("state.score"), 0);
+  assert.equal(check("state.lives"), 3);
+  assert.equal(check("state.bestScore"), 42);
+  assert.equal(check("state.animationFrameId"), null);
+  assert.equal(check("hasValidRunState()"), true);
+  assert.match(check("resetMessage.textContent"), /Забег сброшен/);
+  check("setGameState('playing'); gameLoop(200); gameLoop(216)");
+  assert.equal(check("state.gameState"), "playing");
+  assert.equal(check("state.animationFrameId"), 1);
+}
+const normal = setup();
+normal("setGameState('playing'); gameLoop(100); gameLoop(116)");
+assert.equal(normal("state.gameState"), "playing");
+assert.equal(normal("state.previousFrameTime"), 116);
+normal("gameLoop(115)");
+assert.equal(normal("state.gameState"), "ready");
+console.log("Passed invalid-state recovery, preserved record, restart, normal frames and reversed-clock checks.");
