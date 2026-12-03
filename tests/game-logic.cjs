@@ -91,3 +91,18 @@ assert.equal(normal("state.previousFrameTime"), 116);
 normal("gameLoop(115)");
 assert.equal(normal("state.gameState"), "ready");
 console.log("Passed invalid-state recovery, preserved record, restart, normal frames and reversed-clock checks.");
+
+const render = setup();
+assert.equal(render(`(() => {
+  let writes = 0;
+  const element = {style: new Proxy({}, {set(target, key, value) {
+    writes += 1; target[key] = value; return true;
+  }})};
+  setPositionStyle(element, "left", 10);
+  setPositionStyle(element, "left", 10);
+  setPositionStyle(element, "left", 20);
+  return writes;
+})()`), 2);
+render("state.backgroundElapsedTime = 15000; updateBackground()");
+assert.equal(render("playfield.dataset.background"), "mint");
+console.log("Passed unchanged-position write suppression and background transition checks.");

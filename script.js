@@ -169,30 +169,36 @@ function updateBestScore() {
   }
 }
 
+function setPositionStyle(element, property, value) {
+  const pixels = `${value}px`;
+  if (element.style[property] !== pixels) element.style[property] = pixels;
+}
+
 function updatePositions() {
   const fieldWidth = playfield.clientWidth;
   characterPosition.x = fieldWidth * characterXRatio;
 
-  character.style.left = `${characterPosition.x}px`;
-  character.style.bottom = `${characterPosition.y}px`;
+  setPositionStyle(character, "left", characterPosition.x);
+  setPositionStyle(character, "bottom", characterPosition.y);
 
   for (const obstacle of activeObstacles) {
     const x = state.gameState === "ready"
       ? fieldWidth * obstacleReadyXRatio - obstacle.element.offsetWidth
       : obstacle.x;
-    obstacle.element.style.left = `${x}px`;
-    obstacle.element.style.bottom = `${obstacle.y}px`;
+    setPositionStyle(obstacle.element, "left", x);
+    setPositionStyle(obstacle.element, "bottom", obstacle.y);
   }
 
   if (state.activeBonus) {
-    state.activeBonus.element.style.left = `${state.activeBonus.x}px`;
-    state.activeBonus.element.style.bottom = `${state.activeBonus.y}px`;
+    setPositionStyle(state.activeBonus.element, "left", state.activeBonus.x);
+    setPositionStyle(state.activeBonus.element, "bottom", state.activeBonus.y);
   }
 }
 
 function updateBackground() {
   const themeIndex = Math.floor(state.backgroundElapsedTime / backgroundChangeInterval) % backgroundThemes.length;
-  playfield.dataset.background = backgroundThemes[themeIndex];
+  const theme = backgroundThemes[themeIndex];
+  if (playfield.dataset.background !== theme) playfield.dataset.background = theme;
 }
 
 function updateJump(deltaTime) {
