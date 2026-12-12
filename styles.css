@@ -781,3 +781,49 @@ h1 {
   background: radial-gradient(circle at 30% 25%, #e0ef94, #99c44b 45%, #659833);
   box-shadow: inset -4px -4px 0 rgba(51, 92, 28, 0.2);
 }
+
+/* Единые размеры полей меню и аккуратная таблица результата. */
+.main-menu label {
+  line-height: 1.5;
+}
+
+.main-menu input[type="text"],
+.main-menu select {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--purple);
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--cream);
+  font: inherit;
+}
+
+.result-screen table {
+  width: 100%;
+  max-width: 28rem;
+  border-collapse: collapse;
+}
+
+.result-screen caption {
+  margin-bottom: 12px;
+  color: var(--purple-dark);
+  font-weight: 700;
+}
+
+.result-screen th,
+.result-screen td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--purple);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.result-screen th:last-child,
+.result-screen td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
