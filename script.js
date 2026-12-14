@@ -296,7 +296,7 @@ function createObstacle(y = obstacleGroundLevel) {
     x: obstacleStartX,
     y,
     // Уже летящие мандарины не меняют скорость при появлении следующего.
-    speed: Math.min(initialObstacleSpeed + state.score * obstacleSpeedStep, maxObstacleSpeed) * state.obstacleSpeedMultiplier,
+    speed: Math.min(initialObstacleSpeed + state.clearedObstacles * obstacleSpeedStep, maxObstacleSpeed) * state.obstacleSpeedMultiplier,
     passed: false,
     collisionHandled: false,
   };

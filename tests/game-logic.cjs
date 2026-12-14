@@ -106,3 +106,23 @@ assert.equal(render(`(() => {
 render("state.backgroundElapsedTime = 15000; updateBackground()");
 assert.equal(render("playfield.dataset.background"), "mint");
 console.log("Passed unchanged-position write suppression and background transition checks.");
+
+const balance = setup();
+function passObstacle() {
+  balance("activeObstacles.length = 0");
+  balance(`activeObstacles.push({element:${rect(21,30,0,5)},passed:false})`);
+  balance("updateScore()");
+}
+for (let i = 0; i < 3; i += 1) passObstacle();
+assert.equal(balance("state.score"), 3);
+assert.equal(balance("createObstacle().speed"), 455);
+balance(`state.activeBonus = {element:{...${rect(15,25,15,25)},remove(){}}}`);
+balance("collectOrRemoveBonus(); collectOrRemoveBonus()");
+assert.equal(balance("state.score"), 8);
+assert.equal(balance("state.clearedObstacles"), 3);
+assert.equal(balance("createObstacle().speed"), 455);
+passObstacle();
+assert.equal(balance("createObstacle().speed"), 465);
+for (let i = 4; i < 8; i += 1) passObstacle();
+assert.equal(balance("createObstacle().speed"), 500);
+console.log("Passed bonus-independent acceleration: 455, 465 and 500 px/s.");
