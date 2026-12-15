@@ -4,109 +4,15 @@ import { state } from "./state.js";
 import { integrateJump } from "./physics.js";
 import { beginnerHint, playfield, character, characterParts, obstacles, achievement, streakElement, scoreElement, bestScoreElement, livesElement, resultScreen, resultTitleElement, resultScoreElement, resultBestScoreElement, messageElement, statusElement, announcement, mainMenu, gameCard, soundToggle, colorThemeSelect, difficultySelect, playerNameInput, resultPlayer, resetProgressButton, resetMessage, startButton, pauseButton, finishButton, restartButton, leaderboard, leaderboardMessage } from "./ui.js";
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-
-
-
-
-
-
-
-
-// Горизонтальные коэффициенты — доли ширины поля, остальные позиции — пиксели.
-
-
-// Приподнятый мандарин тоже можно перепрыгнуть обычным прыжком.
-
-
-
-
-// Бонус находится выше стоящего персонажа, но в пределах обычного прыжка.
-
-
-
-// Скорости — пиксели в секунду, гравитация — пиксели в секунду за секунду.
-
-
-
-
-
-
-
-
-// Временные интервалы заданы в миллисекундах.
-
-
-// Перед случайной паузой оставляем время на прыжок и приземление.
-
-
-
-
-// Две дневные палитры, затем вечер; полный цикл занимает 45 секунд игры.
-
-
-// Звук: длительность в секундах, частота в герцах, громкость от 0 до 1.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // x — расстояние от левого края поля, y — высота над его нижним краем, в пикселях.
 const characterPosition = { x: 0, y: groundLevel };
 const activeObstacles = [];
+
+function isNonNegativeSafeInteger(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
 
 function loadLeaderboard() {
   try {
@@ -114,7 +20,7 @@ function loadLeaderboard() {
     if (!Array.isArray(entries)) return [];
     return entries.filter((entry) =>
       entry && typeof entry.name === "string" && entry.name.trim().length > 0 &&
-      entry.name.length <= 30 && Number.isSafeInteger(entry.score) && entry.score >= 0
+      entry.name.length <= 30 && isNonNegativeSafeInteger(entry.score)
     );
   } catch {
     return [];
@@ -149,7 +55,7 @@ function saveAndShowResult() {
 function loadBestScore() {
   try {
     const savedScore = Number(localStorage.getItem(bestScoreKey));
-    return Number.isSafeInteger(savedScore) && savedScore >= 0 ? savedScore : 0;
+    return isNonNegativeSafeInteger(savedScore) ? savedScore : 0;
   } catch {
     return 0;
   }
@@ -344,10 +250,6 @@ function collectOrRemoveBonus() {
   }
 }
 
-// Раз в 12 препятствий один фрукт получает более спокойную скорость.
-
-
-
 function updateObstacles(deltaTime) {
   for (const obstacle of activeObstacles) {
     obstacle.x += deltaTime / millisecondsPerSecond * obstacle.speed;
@@ -382,10 +284,9 @@ function removeOffscreenObstacles() {
 }
 
 function hasValidRunState() {
-  const validCounter = (value) => Number.isSafeInteger(value) && value >= 0;
   const validObject = (object) => object && Number.isFinite(object.x) &&
     Number.isFinite(object.y) && Number.isFinite(object.speed) && object.speed > 0;
-  return [state.score, state.clearedObstacles, state.successfulStreak, state.obstaclesSpawned].every(validCounter) &&
+  return [state.score, state.clearedObstacles, state.successfulStreak, state.obstaclesSpawned].every(isNonNegativeSafeInteger) &&
     Number.isInteger(state.lives) && state.lives > 0 && state.lives <= initialLives &&
     Number.isFinite(characterPosition.y) && characterPosition.y >= groundLevel &&
     Number.isFinite(state.verticalVelocity) &&
